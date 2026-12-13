@@ -8,7 +8,7 @@ Um bloco de notas simples e elegante para guardar suas ideias diretamente no nav
 
 ## Funcionalidades
 
-- Criar, editar, fixar e excluir notas.
+- Criar notas com título e texto, editar, fixar e excluir.
 - Desfazer exclusões e a ação de limpar todas as notas.
 - Buscar notas e navegar com atalhos de teclado.
 - Salvar automaticamente no LocalStorage, sem necessidade de conta.

@@ -31,12 +31,14 @@ function carregarNotas() {
     }
 
     notas = dados.map((nota) => {
-      if (!nota || typeof nota !== "object" || typeof nota.texto !== "string" || typeof nota.data !== "string") {
+      if (!nota || typeof nota !== "object" || typeof nota.texto !== "string" || typeof nota.data !== "string" ||
+          ("titulo" in nota && typeof nota.titulo !== "string")) {
         throw new TypeError("Uma das notas salvas tem um formato inválido.");
       }
 
       return {
         id: String(proximoId++),
+        titulo: nota.titulo || "",
         texto: nota.texto,
         data: nota.data,
         fixada: Boolean(nota.fixada)
@@ -97,6 +99,7 @@ function formatarData(data) {
 
 function criarCard(nota) {
   const card = modeloNota.content.firstElementChild.cloneNode(true);
+  const titulo = card.querySelector(".nota-titulo");
   const textarea = card.querySelector("textarea");
   const data = card.querySelector(".data");
   const caracteres = card.querySelector(".caracteres");
@@ -104,6 +107,7 @@ function criarCard(nota) {
   const btnExcluir = card.querySelector(".btnExcluir");
 
   card.dataset.id = nota.id;
+  titulo.value = nota.titulo;
   textarea.value = nota.texto;
   data.dateTime = /^\d{4}-\d{2}-\d{2}T/.test(nota.data) ? nota.data : "";
   data.textContent = formatarData(nota.data);
@@ -111,11 +115,16 @@ function criarCard(nota) {
   ajustarAltura(textarea);
   atualizarEstadoFixacao(card, btnFixar, nota.fixada);
 
+  titulo.addEventListener("input", () => {
+    nota.titulo = titulo.value;
+    atualizarDataNota(nota, data);
+    salvarNotas();
+    atualizarVisibilidade();
+  });
+
   textarea.addEventListener("input", () => {
     nota.texto = textarea.value;
-    nota.data = obterDataHora();
-    data.dateTime = nota.data;
-    data.textContent = formatarData(nota.data);
+    atualizarDataNota(nota, data);
     atualizarContagemCaracteres(textarea, caracteres);
     ajustarAltura(textarea);
     salvarNotas();
@@ -126,6 +135,12 @@ function criarCard(nota) {
   btnExcluir.addEventListener("click", () => excluirNota(nota.id));
 
   return card;
+}
+
+function atualizarDataNota(nota, elementoData) {
+  nota.data = obterDataHora();
+  elementoData.dateTime = nota.data;
+  elementoData.textContent = formatarData(nota.data);
 }
 
 function atualizarEstadoFixacao(card, botao, fixada) {
@@ -165,7 +180,8 @@ function atualizarVisibilidade() {
   let encontrados = 0;
 
   cards.forEach((card) => {
-    const texto = card.querySelector("textarea").value.toLocaleLowerCase("pt-BR");
+    const titulo = card.querySelector(".nota-titulo").value;
+    const texto = `${titulo}\n${card.querySelector("textarea").value}`.toLocaleLowerCase("pt-BR");
     card.hidden = !texto.includes(consulta);
     if (!card.hidden) {
       encontrados++;
@@ -210,7 +226,7 @@ function salvarNotas() {
   clearTimeout(temporizadorSalvamento);
 
   try {
-    const dados = notas.map(({ texto, data, fixada }) => ({ texto, data, fixada }));
+    const dados = notas.map(({ titulo, texto, data, fixada }) => ({ titulo, texto, data, fixada }));
     localStorage.setItem("notas", JSON.stringify(dados));
     statusSalvamento.textContent = "✓ Salvo";
     statusSalvamento.classList.remove("erro");
@@ -235,6 +251,7 @@ function criarNovaNota() {
   buscarNota.value = "";
   const nota = {
     id: String(proximoId++),
+    titulo: "",
     texto: "",
     data: obterDataHora(),
     fixada: false
@@ -242,7 +259,7 @@ function criarNovaNota() {
   notas.unshift(nota);
   salvarNotas();
   renderizarNotas();
-  gradeOutras.querySelector(".card textarea").focus();
+  gradeOutras.querySelector(".card .nota-titulo").focus();
 }
 
 function alternarFixacao(id) {
