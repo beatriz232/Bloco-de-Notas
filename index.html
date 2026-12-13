@@ -3,41 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
   <title>Bloco de Notas</title>
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Bloco de Notas, início">📒 Bloco de Notas</a>
 
-<header>
-  <h1>📒 Bloco de Notas</h1>
-</header>
+    <label class="search">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="10.8" cy="10.8" r="6.8"></circle>
+        <path d="m16 16 4.2 4.2"></path>
+      </svg>
+      <input id="buscarNota" type="search" aria-label="Buscar notas" placeholder="Buscar notas..." autocomplete="off">
+      <kbd aria-hidden="true">/</kbd>
+    </label>
 
-<main class="container">
+    <button id="btnNovaNota" class="button button-primary" type="button">＋ Nova nota</button>
+  </header>
 
-  <div class="botoes-topo">
-    <button id="btnNovaNota">➕ Nova Nota</button>
-    <button id="btnLimpar">🗑️ Limpar tudo</button>
-  </div>
+  <main class="container">
+    <div class="statusbar">
+      <p id="contadorNotas" aria-live="polite"></p>
+      <div class="status-actions">
+        <p id="statusSalvamento" class="save-status" role="status">✓ Salvo neste navegador</p>
+        <button id="btnLimpar" class="button button-clear" type="button" disabled>Limpar tudo</button>
+      </div>
+    </div>
 
-  <div class="busca-container">
-    <input type="text" id="buscarNota" placeholder="🔎 Buscar nota...">
-  </div>
+    <div id="estadoVazio" class="empty-state" hidden>
+      <span class="empty-icon" aria-hidden="true">📝</span>
+      <h1 id="tituloVazio">Nenhuma nota ainda</h1>
+      <p id="descricaoVazio">Suas anotações ficam salvas automaticamente neste navegador.</p>
+      <button id="btnPrimeiraNota" class="button button-primary" type="button">＋ Criar primeira nota</button>
+    </div>
 
-  <p id="contadorNotas"></p>
+    <section id="secaoFixadas" class="note-section" hidden>
+      <h2>📌 FIXADAS</h2>
+      <div id="gradeFixadas" class="grade"></div>
+    </section>
 
-  <section class="notas">
-    <h2>📝 Minhas Anotações</h2>
-    <div id="gradeNotas" class="grade"></div>
-  </section>
+    <section id="secaoOutras" class="note-section" hidden>
+      <h2 id="tituloOutras">OUTRAS NOTAS</h2>
+      <div id="gradeOutras" class="grade"></div>
+    </section>
+  </main>
 
-</main>
+  <div id="notificacao" class="toast" role="status" aria-live="polite" hidden></div>
 
-<footer>
-  <p>Desenvolvido por Beatriz Carvalho</p>
-</footer>
+  <template id="modeloNota">
+    <article class="card">
+      <div class="card-actions">
+        <button class="card-button btnFixar" type="button" aria-label="Fixar nota" title="Fixar nota">📌</button>
+        <button class="card-button btnExcluir" type="button" aria-label="Excluir nota" title="Excluir nota">✕</button>
+      </div>
+      <textarea placeholder="Escreva sua nota..." aria-label="Texto da nota" rows="1"></textarea>
+      <footer class="card-footer">
+        <time class="data"></time>
+        <span class="caracteres">0 caracteres</span>
+      </footer>
+    </article>
+  </template>
 
-<script src="script.js"></script>
-
+  <script src="script.js"></script>
 </body>
 </html>
